@@ -1,0 +1,484 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,letterpaper]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,pict2e}
+\definecolor{ink}{RGB}{19,67,103}
+\usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+  pdftitle={Optical fibers with noncongruent ends},pdfauthor={Ali Uyar}]{hyperref}
+\usepackage{bookmark}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\detokenize{#1}}}
+\emergencystretch=2em
+\raggedbottom
+\clubpenalty=8000
+\widowpenalty=8000
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\sph}{\mathbb S^2}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\intr}{\operatorname{int}}
+
+\title{\textbf{Optical fibers with noncongruent ends}\\[4pt]
+\large Transmission and escape in two offset half-tori}
+\author{Ali Uyar\\
+\small Independent Researcher, Austria\\
+\small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}
+\quad $\cdot$ \quad \href{https://aliuyar.dev}{aliuyar.dev}}
+\date{27 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two solid half-tori with offset axes form a body with noncongruent annular
+ends of area $15\pi$ in the plane $y=0$. Almost every ray entering either
+end exits through the other, and almost every interior ray escapes. Both
+statements use Lebesgue measure in position and spherical area in direction.
+The sign of angular momentum determines the exit. A strict drift and
+Poincaré recurrence for the invariant flux give escape in finitely many
+events. The reflecting surface has two disjoint smooth connected components
+and no seams between walls. The $270^\circ$ reentrant inner rims prevent a
+regular product slicing. This answers the existence question in Petrunin's
+\S17 under a reading allowing these features. The variants requiring a
+connected wall or simply connected ends remain open here.
+\end{abstract}
+
+\noindent\small\textbf{MSC 2020.} 37C83. \quad
+\textbf{Keywords.} Optical fibers, billiards, invariant flux, recurrence, Lean 4.\par
+\noindent\textbf{Preprint and Lean sources.} \doi{10.5281/zenodo.25695875}\newline
+\url{https://github.com/aliuyar1234/optical-fibers-noncongruent-ends-lean4}.\par
+\medskip\noindent\textbf{Status.} Lean 4 checks the main theorems end to end using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Independent human peer review is pending.\par\normalsize
+
+\section{Introduction}
+
+Petrunin asks whether a perfectly reflecting optical fiber can have
+noncongruent ends and whether every such fiber admits planar slices
+orthogonal to its walls \cite[\S17]{gallery}. The earlier formulation
+\cite{mo} emphasizes travel in both directions. The formulation in
+\cite{gallery} also requires almost sure escape from the interior.
+For a tube swept out by a fixed profile in a parallel normal frame, the
+two ends are congruent. Here the outer circles of the ends travel along
+one bend and their inner circles along another. Shifting the axis of the
+second bend changes the relative positions of the circles.
+
+\paragraph{Scope.}
+We take the literal reading in which the smooth reflecting surface
+$\Sigma$ may have more than one component and a plane figure may have a
+hole. Here $\Sigma$ has two disjoint smooth connected components, with no
+seam between them. Both annuli lie in $y=0$ and have $270^\circ$ reentrant
+inner rims. We leave open the existence question for a single connected
+reflecting wall or simply connected ends. Our slicing obstruction concerns
+products regular up to the rim.
+
+\section{The body and the optical statement}\label{geometry}
+
+Write $p=(x,y,z)$ and $r_a=\sqrt{(x-a)^2+y^2}$. Define $V=A\cup B$ by
+\[
+ A=\{y\geq0,\ (r_0-10)^2+z^2\leq16\},\qquad
+ B=\{y\leq0,\ (r_1-9)^2+z^2\leq1\}.
+\]
+In $y=0$ let $D(c,d)$ denote the closed disk of center $(c,0,0)$ and
+radius $d$, with $D(c,d)^\circ$ its planar interior. The small disks of
+$B$ lie strictly inside the large disks of $A$. Their interiors form the
+set of passages $P=D(10,1)^\circ\cup D(-8,1)^\circ$. The exposed ends are
+\[
+ F_+=D(10,4)\setminus D(10,1)^\circ,\qquad
+ F_-=D(-10,4)\setminus D(-8,1)^\circ .
+\]
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{10pt}
+\begin{picture}(30,10)(-15,-6)
+\color{ink!12}
+\put(-10,0){\circle*{8}}\put(10,0){\circle*{8}}
+\color{white}
+\put(-8,0){\circle*{2}}\put(10,0){\circle*{2}}
+\color{ink}
+\linethickness{0.6pt}
+\put(-10,0){\circle{8}}\put(10,0){\circle{8}}
+\put(-8,0){\circle{2}}\put(10,0){\circle{2}}
+\put(-10,0){\circle*{0.28}}\put(10,0){\circle*{0.28}}
+\put(-10,-5.2){\makebox(0,0){$F_-$}}
+\put(10,-5.2){\makebox(0,0){$F_+$}}
+\put(0,0){\makebox(0,0){\small $y=0$}}
+\end{picture}
+\caption{The exposed annuli are shaded. White disks inside the outer circles
+are passages. The dots mark the outer centers. Only the left dot lies in an end.}
+\label{ends}
+\end{figure}
+
+Let $\omega$ be surface area on the unit sphere $\sph$ and
+$\lambda_j$ Lebesgue measure in dimension $j$. A ray travels at unit
+speed, reflects specularly on $\Sigma$, crosses $P$ unchanged and stops
+at its first subsequent end hit. We count a crossing as an event.
+
+\begin{theorem}\label{main}
+The compact body $V$ is the closure of its path-connected interior.
+Its boundary is the union of $\Sigma$ and the disjoint smooth planar
+annuli $F_+,F_-$. These ends have area $15\pi$ each and are noncongruent.
+For either sign, almost every state in
+$F_\pm\times\{v\in\sph:v_y>0\}$ for $\lambda_2\otimes\omega$
+first exits at $F_\mp$. Almost every state in $V\times\sph$ for
+$\lambda_3\otimes\omega$ starts in the interior and exits through an end.
+In both assertions the exit occurs after finitely many events, with
+no rim hits or grazing collisions.
+\end{theorem}
+
+\paragraph{Geometry.}
+Put $U=\intr A\cup\intr B$. At each passage point both defining radial
+inequalities are strict, so a ball about it belongs to $V$. At all other
+points of $V$ in the plane there are arbitrarily close exterior points
+below it. Thus $\intr V=U\cup P$. Each open half is parametrized by an
+open angular interval and a transverse open disk. Each passage connects
+the halves by short vertical segments. The closed halves are compact
+and are the closures of the open halves. These facts give the stated
+properties of $V$ and identify the remaining boundary as the two curved
+half-torus sheets, including their rims.
+
+Each end is a closed disk with a strictly interior open disk removed,
+hence a smooth annulus of area $(16-1)\pi$. For noncongruence, the
+point $(-10,0,0)$ of $F_-$ is within distance $4$ of every point of
+$F_-$. In $F_+$ the two points $(6,0,0)$ and $(14,0,0)$ alone force
+any such point to be their midpoint, which is missing. This argument
+excludes even an ambient isometry carrying $F_-$ onto $F_+$.
+
+For $(a,b,d)=(0,10,4)$ or $(1,9,1)$, set $r=r_a$. The curved sheet
+is the appropriate closed half of the level
+\begin{align*}
+ G&=(r^2+z^2+b^2-d^2)^2-4b^2r^2\\
+  &=\big((r-b)^2+z^2-d^2\big)\big((r+b)^2+z^2-d^2\big)=0 .
+\end{align*}
+The second factor is positive. On this level,
+\[
+ n=\big((r-b)(x-a)/r,\ (r-b)y/r,\ z\big),\qquad
+ |n|=d,\qquad \nabla G=8brn .
+\]
+Thus $n/d$ is the outward unit normal. At the rims $n_y=0$, so $G$ and
+$y$ give independent local coordinates transverse to the rim. Each sheet
+is smooth up to its two boundary circles and connected by its angular
+parametrization. The sheets lie on different sides of the plane and
+their rim circles are disjoint. In a normal section at an outer rim the
+body occupies one quadrant. At an inner rim the upper half fills two
+quadrants and the lower half supplies a third. The respective interior
+angles are $90^\circ$ and $270^\circ$.
+
+\section{First hits and invariant flux}\label{flux}
+
+We temporarily close the ends by plane reflection. This gives a map to
+which recurrence applies. The physical ray follows it only up to the
+first subsequent visit to an end. Removing $P$ from the interior when
+computing a flight records crossings without introducing a reflector.
+For $w=(p,v)$ with $v\in\sph$ let
+\[
+ \tau(w)=\inf\{t>0:p+tv\notin U\},\qquad q(w)=p+\tau(w)v .
+\]
+Boundedness gives finite times. When $\tau>0$, the open segment lies in
+$U$ and $q$ is on $\partial U$ by openness. For $c>0$, the condition
+$\tau<c$ is the union over closed intervals with rational endpoints in
+$(0,c)$ of the conditions that the segment meets $U^c$ on that interval.
+Each condition is closed by compactness of the interval. Thus $\tau$
+and $q$ are Borel measurable.
+
+Write $J(w)=(q(w),-v)$ for chord reversal. At the new base point let
+$S$ act on the reversed velocity $w'$ by
+\[
+ S_p w'=-w'+2(w'\cdot N)N
+\]
+with $N=n/d$ on a curved wall and $N=(0,1,0)$ on an end. On a
+passage take $S_p w'=-w'$. At rims we may use the end rule. The map
+$T= S\circ J$, where $S$ fixes the base point, therefore reflects the
+original velocity at a wall or end and transmits it unchanged at a passage.
+
+\paragraph{Three disjoint charts.}
+Use the plane chart $(x,z)\mapsto(x,0,z)$ on the two large disks, including
+all four rims. For the upper and lower open sheets take respectively
+$\epsilon=1,-1$ and
+\[
+ Q(s,t)=\big(a+\rho\cos s,\ \epsilon\rho\sin s,\ d\sin t\big),
+ \qquad \rho=b+d\cos t,\quad 0<s<\pi,\quad -\pi<t\leq\pi .
+\]
+Since $\rho>0$, the two angles are uniquely determined in the indicated
+ranges. Write $Q(u)$ for any of the three charts, and let $C$ denote
+its area vector up to sign. Differentiating gives $C=(0,1,0)$ on the
+plane and $C=rn$ on a curved chart. Define the flux $\nu$ by summing
+the pushforwards under $(u,v)\mapsto(Q(u),v)$ of
+\[
+ \mathbf 1_{\{\tau(Q(u),v)>0\}}\,|C\cdot v|\,du\,d\omega(v).
+\]
+It is finite since the parameter sets and area vectors are bounded,
+and positive by considering an open patch of an end with $v_y>0$.
+
+\begin{lemma}\label{invariance}
+Let $m=(\lambda_3|_U)\otimes\omega$ and let $K(p,v)=(q(p,-v),v)$ be
+the backward endpoint with forward velocity. Then
+\[
+ K_*m=\tau\,\nu,\qquad J_*\nu=\nu,\qquad T_*\nu=\nu .
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $v$. On each chart take $(u,h)\mapsto Q(u)+hv$ with
+$0<h<\tau(Q(u),v)$. Tracing backward from the image first hits
+$\partial U$ at time $h$ and recovers $Q(u)$. Conversely, tracing
+backward from any point of $U$ reaches one of these chart points.
+The original point lies strictly before the next forward hit because it
+has an open neighborhood in $U$. This proves injectivity and partitions
+$U$ into the three images, even for a nonconvex cell. The absolute
+Jacobian is $|C\cdot v|$. The injective change-of-variables formula
+followed by integration in $v$ gives, for nonnegative Borel $g$,
+\[
+ \int g(K(p,v))\,dm(p,v)
+ =\int\!\left(\int_0^{\tau(w)}g(w)\,dh\right)d\nu(w).
+\]
+In particular the weight is the full chord length. Replacing $v$ by
+$-v$ preserves $m$, exchanges the two endpoints and preserves that
+length. Hence $J$ preserves $\tau\,\nu$. Reweighting by $1/\tau$
+on the positive-length chords proves the second identity.
+
+At a curved wall, off tangencies, positivity of $\tau$ is equivalent
+to $n\cdot v<0$ by the derivative of $G$. On the plane away from the
+rims the allowed directions have $v_y>0$ on an end and either nonzero
+sign on a passage. The orthogonal map $S_p$ preserves these conditions,
+the absolute normal factor and spherical area. The rims have zero
+planar area, and tangencies carry zero Jacobian weight. Thus $S$
+preserves $\nu$, proving the last identity.
+\end{proof}
+
+\paragraph{Regular orbits.}
+At each base point the conditions $v_y=0$ and
+\[
+ L_a(p,v)=(x-a)v_y-yv_x=0,\qquad a\in\{0,1\},
+\]
+each cut out a great circle since $V$ avoids both axes. Such circles
+have zero spherical area, as is also seen from their cones in $\R^3$.
+Remove these events, zero normal factors, zero flight times and all
+rim points. By Lemma~\ref{invariance} the exclusions remain null at
+$T^k w$ and $J(T^k w)$ for every $k\geq0$. The countable union is null.
+Thus almost every closed orbit has a well-defined transverse first hit
+and the indicated velocity law at every step.
+
+\section{The exit and its location}\label{drift}
+
+Choose the horizontal frame for the cell of the outgoing flight.
+Write $(X,Y)=(x,y)$ above and $(X,Y)=(1-x,-y)$ below, and let
+$(U_1,W)=(\dot X,\dot Y)$. Then $Y>0$ on the open flight. Set
+\[
+ r=\sqrt{X^2+Y^2},\qquad M=XW-YU_1,\qquad H=M(32-X/r).
+\]
+In either frame $M=L_a$ for the current axis. The function $H$ is a Lyapunov function for flights avoiding the ends. The frame is measurable,
+using the sign of the outgoing $v_y$ at the plane. Values on exceptional
+states may be set to zero.
+
+\begin{lemma}\label{gain}
+On a regular orbit, if the next event is not an end, then
+$\sgn M(Tw)=\sgn M(w)$ and $H(Tw)>H(w)$.
+\end{lemma}
+
+\begin{proof}
+On a straight flight $M$ is constant. A wall reflection changes the
+horizontal velocity by a radial vector and so preserves $M$ and $H$
+at the collision. Between collisions,
+\[
+ \frac{d}{dt}\frac Xr=-\frac{YM}{r^3},\qquad
+ \frac{dH}{dt}=\frac{YM^2}{r^3}>0 .
+\]
+The strict inequality holds throughout the open flight. It remains to
+compare the two frames at a crossing.
+
+Immediately before a passage $Y=0$ and $W<0$. Immediately after it
+$X'=1-X$, $Y'=0$ and $W'=-W$. Hence
+\[
+ M=XW,\qquad M'=(X-1)W=M-W .
+\]
+The passages have $X<0$ or $X>1$ in the incoming frame. Therefore $M$
+and $M'$ have the same sign. Moreover, writing $r'=|X'|$, we have
+\[
+ H'-H=|W|\left(32-\frac{X^2}{r}-\frac{(X')^2}{r'}\right)
+ \geq (32-28)|W|>0 ,
+\]
+since both radii are at most $14$. This proves both conclusions.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{main}]
+For every rational $b$, Poincaré recurrence applied to $\{H<b\}$
+gives infinitely many returns for almost every point of that set.
+Take the common full-measure set for all rational $b$. If an orbit
+there were regular and avoided the ends at all positive iterates,
+Lemma~\ref{gain} would give strict increase forever. A rational strictly
+between $H(w)$ and $H(Tw)$ would then give a sublevel set containing
+$w$ to which the orbit never returns. Thus the first end hit occurs at
+a finite positive iterate almost surely. This argument also excludes,
+up to a null set, infinitely many events accumulating before escape.
+
+At entrance the upper frame gives $M=xv_y$ with $v_y>0$. Just before
+exit the same formula holds with $v_y<0$. The sign persists through
+every preceding event and the final flight. The signs of the two
+$x$-coordinates are therefore opposite, which identifies the exit.
+
+On the relative interior of either end the density of inward flux
+against $\lambda_2\otimes\omega$ is $v_y>0$. Hence the conclusion holds
+for the unweighted entrance measure. For interior starts, the law
+$K_*m=\tau\,\nu$ places almost every state on a regular chord with a
+finite future exit. The remainder of that chord has the same next hit
+and all subsequent events agree. Finally $V\setminus U$ lies in the
+plane and the two curved levels, all of volume zero by sections.
+This proves the assertion for $(\lambda_3|_V)\otimes\omega$.
+\end{proof}
+
+\section{A local obstruction to product slicing}\label{slicing}
+
+Identify $F_+$ with its $(x,z)$-coordinates and put $u_0=(11,0)$.
+A product parametrization starting at this end carries its boundary
+along the wall. Only the behavior at one boundary point is needed.
+
+\begin{proposition}\label{rank}
+Suppose $f:\R^2\times\R\to\R^3$ satisfies $f(u,0)=(x,0,z)$ for
+$u=(x,z)\in F_+$, is differentiable at every such $(u,0)$, and has
+derivative continuous at $(u_0,0)$. For each $u\in F_+$ assume that
+$f(u,t)\in V$ for all sufficiently small $t>0$, and that
+$f(u_0,t)\in\Sigma$ for all sufficiently small $t>0$. Then
+$Df(u_0,0)$ has rank at most two.
+\end{proposition}
+
+\begin{proof}
+Consider $d(x)=\partial_t f_y((x,0),0)$ for $11\leq x\leq12$.
+For $x>11$ the closed lower half-torus misses a neighborhood of
+$(x,0,0)$. Thus $d(x)\geq0$, and continuity gives $d(11)\geq0$.
+The inner rim point lies away from the upper sheet, so its path on
+$\Sigma$ has $y\leq0$ initially. Hence $d(11)=0$. This argument uses
+only continuity of the paths at zero, right derivatives of their
+$y$-coordinates and right continuity of $d$ at $11$.
+
+The positive coordinate rays from $u_0$ in both the $x$ and $z$
+directions stay in $F_+$ for a short time. Differentiating the initial
+identity along these rays gives zero $y$-component for both remaining
+columns of the derivative. Its image lies in $y=0$.
+\end{proof}
+
+Consequently no regular product slicing extending to the rim exists,
+even if the slices need not be planar. In particular this rules out
+regular orthogonal planar products. Singular slicings are left open.
+
+\section{Supplementary remarks outside the Lean certificate}\label{remarks}
+
+The example has two disjoint smooth connected reflecting components
+without seams, coplanar annuli in $y=0$ and $270^\circ$ reentrant inner
+rims. The following observations concern the role of these hypotheses.
+The existence question remains open here if one requires a connected wall or simply connected ends.
+
+\paragraph{Perpendicular end planes.}
+One can vary the bend while retaining both components and the reentrant
+rims. Write $e=(\cos\theta,\sin\theta,0)$, $f=e'$, $k=(0,0,1)$ and
+$q=C+(R+u)e+zk$ for $u^2+z^2\leq d^2$. Use $(C,R,d)=(0,10,4)$
+on $[0,\pi/2]$. On $[\pi/2,2\pi]$ use
+\[
+ a=\tfrac12,\qquad C=a(1-\sin\theta,\cos\theta-1,0),\qquad
+ R=10+a(\theta-\pi/2),\qquad d=1 .
+\]
+Here $C'=-ae$ cancels $R'e$, giving $q_\theta=(R+u)f$. The horizontal
+displacement from $(a,-a)$ in the second bend is $(R+u)e+af$.
+Its length determines $R+u>0$ and its angle determines $\theta$
+uniquely on this interval. The open second bend avoids the first
+quadrant, with $x<0$ up to $\pi$ and $y<0$ thereafter. The offsets
+of its terminal disks in the two perpendicular planes are $-a$ and
+$a(1+3\pi/2)$, both of magnitude less than $3$. Only one outer
+center belongs to its annulus.
+
+In this variant $M=(R+u)(v\cdot f)$ is constant on flights in the
+first bend and has derivative $a(v\cdot f)^2/(R+u)$ in the second.
+Its sign persists, and wall normals are perpendicular to $f$.
+At either passage $M$ gains $a|v\cdot f|$ in either travel direction,
+with positive radial factors on both sides. On each interval starting
+at $\theta_0$, the quantity $(200+\theta-\theta_0)M$ increases along
+regular flights since $\dot\theta M=(v\cdot f)^2$. At a crossing the
+gain in $200M$ exceeds the possible loss of at most
+$5\cdot14|v\cdot f|$ in the angular term. The chord and recurrence
+arguments therefore apply with the two end planes distinct.
+
+\paragraph{A restriction on smooth directional fields.}
+Suppose a compact connected orientable smooth wall with nonempty
+boundary along whole planar rims admits a smooth unit field $u$ on a
+one-sided spatial neighborhood up to the wall. Assume $u$ is tangent
+to the wall, normal to the end planes at the rims, and satisfies
+$\langle D_vu,v\rangle=0$ for every $v\perp u$ throughout that
+neighborhood. This last condition follows by differentiating when
+the sign of $u\cdot v$ persists along all short interior flights,
+using continuity from both signs at zero.
+
+Doubling the field across the rims, with a sign reversal on the
+reflected copy, gives a nonvanishing tangent field on the double.
+Poincaré--Hopf forces Euler characteristic zero, so the wall is an
+annulus. In an orthonormal frame $(u,e,n)$ with wall normal $n$,
+the form $\alpha=\langle e,\cdot\rangle$ on the wall is closed since
+$\langle[u,e],e\rangle=0$. On the rims it is signed arclength.
+Integration modulo their common length defines a circle map whose
+fibers pair the rims by arclength along $u$. Each compact fiber has
+one boundary point on each rim and an interval joining them.
+
+For the curvature comparison, extend the frame locally and write
+$D_eu=\omega_0 n$, $D_nu=-\omega_0 e$ by polarization. Put
+$c=\langle D_u u,e\rangle$ and $h=\langle D_e e,n\rangle$.
+The $e$-component of the flat commutator identity applied to $u$
+in directions $e,n$ gives $e\omega_0=2c\omega_0$. On the wall,
+$D_e e=hn$, $[u,e]=-cu$ and $D_u e=\omega_0 n-cu$. The normal
+component of the same identity applied to $e$ in directions $u,e$
+gives $uh=e\omega_0-2c\omega_0=0$. The paired rims thus have equal
+signed planar curvature as functions of arclength and are congruent.
+The field assumption is additional. Almost sure transmission alone
+has not been shown to supply it.
+
+\clearpage
+\section{Formal statements and verification}
+
+The public statements in \texttt{Audit.lean} expand the geometry,
+measures and event rules locally. Theorem~\ref{main} and
+Lemma~\ref{invariance} are covered by \texttt{optical\_fiber}, which
+has no hypotheses. The formal drift proof uses an algebraic comparison
+of chord endpoints. The one-sided speed conclusion and the rank
+obstruction of Proposition~\ref{rank} are respectively
+\texttt{no\_regular\_end\_collar} and \texttt{no\_regular\_product\_slicing}.
+The angles follow geometrically from the sheet normals and the side
+inequalities. The interpretation of the problem and the supplementary
+remarks in Section~\ref{remarks} are outside the formal statements.
+
+The sources use Lean 4.37.0 and Mathlib v4.37.0 (revision
+\texttt{b19a33d}). The 28 Lean files comprise 4,052 lines, including
+the inspection program \texttt{CheckType.lean}. A clean build completed
+5,959 jobs. Both the project replay and the fresh kernel replay of
+\texttt{Audit} with its imports succeeded.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Public theorem & Constants in type & Project constants \\
+\midrule
+\texttt{optical\_fiber} & 235 & 0 \\
+\texttt{no\_regular\_end\_collar} & 93 & 0 \\
+\texttt{no\_regular\_product\_slicing} & 86 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+The counts refer to distinct constants in each elaborated statement,
+including implicit arguments. All come from \texttt{Init}, \texttt{Lean},
+\texttt{Std} or \texttt{Mathlib}. The proofs use the local modules in
+\texttt{Fiber}. The repository gives the replay commands in
+\texttt{VERIFICATION.md} and the hashes of all 31 source and
+configuration inputs in \texttt{SHA256SUMS}.
+
+\paragraph{Provenance.}
+AI coding agents operated by Ali Uyar assisted with mathematical development, Lean formalization, computation, testing, and exposition. The formal checks cover the Lean statements identified in this paper. Independent human peer review is pending.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{gallery} A. Petrunin, \emph{A gallery of open problems in geometry that keep me puzzled and amused}, \S17, pp.~10--11, 20 December 2026.
+\href{https://arxiv.org/abs/2510.11908v3}{arXiv:2510.11908v3}.
+\bibitem{mo} A. Petrunin, \emph{Optic fibers after Joseph O'Rourke}, MathOverflow, question 77519, 8 October 2011.
+\url{https://mathoverflow.net/q/77519}.
+\end{thebibliography}
+\end{document}
